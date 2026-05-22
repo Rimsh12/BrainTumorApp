@@ -1,0 +1,426 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = null;
+    var recentScans = ViewBag.RecentScans as List<BrainTumorApp.Models.ScanResult>;
+    var allUsers = ViewBag.AllUsers as List<BrainTumorApp.Models.User>;
+    var userName = Context.Session.GetString("UserName");
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Dashboard — NeuroScan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #0a0f1e;
+            font-family: 'Segoe UI', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .topbar .brand {
+                font-size: 18px;
+                font-weight: 700;
+                color: #60a5fa;
+                letter-spacing: 1px;
+            }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+            .nav-links a:hover {
+                color: #e2e8f0;
+            }
+
+            .nav-links a.active {
+                color: #60a5fa;
+            }
+
+        .main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .page-sub {
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 2rem;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 1.25rem;
+        }
+
+            .stat-card .label {
+                font-size: 11px;
+                color: #475569;
+                text-transform: uppercase;
+                letter-spacing: .6px;
+                margin-bottom: 10px;
+            }
+
+            .stat-card .number {
+                font-size: 32px;
+                font-weight: 700;
+                font-family: 'Courier New', monospace;
+            }
+
+            .stat-card .sub {
+                font-size: 12px;
+                color: #334155;
+                margin-top: 4px;
+            }
+
+            .stat-card.blue .number {
+                color: #60a5fa;
+            }
+
+            .stat-card.red .number {
+                color: #f87171;
+            }
+
+            .stat-card.green .number {
+                color: #34d399;
+            }
+
+            .stat-card.purple .number {
+                color: #a78bfa;
+            }
+
+            .stat-card.yellow .number {
+                color: #fbbf24;
+            }
+
+            .stat-card.pink .number {
+                color: #f472b6;
+            }
+
+        /* Section */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        /* Tables */
+        .table-wrap {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 11px 16px;
+            font-size: 11px;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        tbody td {
+            padding: 11px 16px;
+            font-size: 13px;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* Badges */
+        .badge-tumor {
+            background: rgba(248,113,113,0.15);
+            color: #f87171;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-notumor {
+            background: rgba(52,211,153,0.15);
+            color: #34d399;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-admin {
+            background: rgba(96,165,250,0.15);
+            color: #60a5fa;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-doctor {
+            background: rgba(167,139,250,0.15);
+            color: #a78bfa;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-patient {
+            background: rgba(251,191,36,0.15);
+            color: #fbbf24;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Delete button */
+        .btn-delete {
+            background: rgba(248,113,113,0.1);
+            border: 1px solid rgba(248,113,113,0.2);
+            color: #f87171;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+            .btn-delete:hover {
+                background: rgba(248,113,113,0.2);
+                color: #f87171;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #334155;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <div class="brand">🧠 NeuroScan</div>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard" class="active">Dashboard</a>
+            <a href="/Scan/History">All Scans</a>
+            <a href="/Account/Logout">Logout (@userName)</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="page-title">Admin Dashboard</div>
+        <div class="page-sub">Full system overview</div>
+
+        <!-- Scan Stats -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="label">Total Scans</div>
+                <div class="number">@ViewBag.TotalScans</div>
+                <div class="sub">All time</div>
+            </div>
+            <div class="stat-card red">
+                <div class="label">Tumor Detected</div>
+                <div class="number">@ViewBag.TumorCount</div>
+                <div class="sub">
+                    @(ViewBag.TotalScans > 0
+                                        ? Math.Round((double)ViewBag.TumorCount / ViewBag.TotalScans * 100, 1)
+                                        : 0)% of total
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="label">No Tumor</div>
+                <div class="number">@ViewBag.NoTumorCount</div>
+                <div class="sub">
+                    @(ViewBag.TotalScans > 0
+                                        ? Math.Round((double)ViewBag.NoTumorCount / ViewBag.TotalScans * 100, 1)
+                                        : 0)% of total
+                </div>
+            </div>
+            <div class="stat-card purple">
+                <div class="label">Total Users</div>
+                <div class="number">@ViewBag.TotalUsers</div>
+                <div class="sub">Registered accounts</div>
+            </div>
+            <div class="stat-card yellow">
+                <div class="label">Total Doctors</div>
+                <div class="number">@ViewBag.TotalDoctors</div>
+                <div class="sub">Doctor role accounts</div>
+            </div>
+            <div class="stat-card pink">
+                <div class="label">Total Patients</div>
+                <div class="number">@ViewBag.TotalPatients</div>
+                <div class="sub">Patient role accounts</div>
+            </div>
+        </div>
+
+        <!-- Recent Scans -->
+        <div class="section-title">Recent Scans</div>
+        <div class="table-wrap">
+            @if (recentScans == null || recentScans.Count == 0)
+            {
+                <div class="empty-state">No scans yet.</div>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (scan, index) in recentScans.Select((s, i) => (s, i + 1)))
+                        {
+                            <tr>
+                                <td>@index</td>
+                                <td>@scan.ImagePath</td>
+                                <td>
+                                    @if (scan.Prediction == "Tumor Detected")
+                                    {
+                                        <span class="badge-tumor">⚠ Tumor Detected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-notumor">✓ No Tumor</span>
+                                    }
+                                </td>
+                                <td style="color: @(scan.Prediction == "Tumor Detected" ? "#f87171" : "#34d399")">
+                                    @scan.Confidence%
+                                </td>
+                                <td>@scan.UploadDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <form method="post" action="/Admin/DeleteScan"
+                                          onsubmit="return confirm('Delete this scan?')">
+                                        <input type="hidden" name="id" value="@scan.Id" />
+                                        <button type="submit" class="btn-delete">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <!-- All Users -->
+        <div class="section-title">Registered Users</div>
+        <div class="table-wrap">
+            @if (allUsers == null || allUsers.Count == 0)
+            {
+                <div class="empty-state">No users registered yet.</div>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (user, index) in allUsers.Select((u, i) => (u, i + 1)))
+                        {
+                            <tr>
+                                <td>@index</td>
+                                <td>@user.Name</td>
+                                <td>@user.Email</td>
+                                <td>
+                                    @if (user.Role == "Admin")
+                                    {
+                                        <span class="badge-admin">Admin</span>
+                                    }
+                                    else if (user.Role == "Doctor")
+                                    {
+                                        <span class="badge-doctor">Doctor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-patient">Patient</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.Role != "Admin")
+                                    {
+                                        <form method="post" action="/Admin/DeleteUser"
+                                              onsubmit="return confirm('Delete this user and all their scans?')">
+                                            <input type="hidden" name="id" value="@user.Id" />
+                                            <button type="submit" class="btn-delete">Delete</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span style="color:#334155; font-size:12px">Protected</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+    </div>
+
+</body>
+</html>

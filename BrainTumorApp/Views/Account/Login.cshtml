@@ -1,0 +1,100 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Login — NeuroScan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #0a0f1e;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .login-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+        }
+        .brand-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; margin: 0 auto 1rem;
+        }
+        h2 { color: #e2e8f0; text-align: center; font-size: 22px; }
+        p.sub { color: #64748b; text-align: center; font-size: 13px; margin-bottom: 1.5rem; }
+        label { color: #94a3b8; font-size: 13px; margin-bottom: 4px; display: block; }
+        .form-control {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #e2e8f0; border-radius: 8px;
+        }
+        .form-control:focus {
+            background: rgba(255,255,255,0.08);
+            border-color: #3b82f6;
+            color: #e2e8f0;
+            box-shadow: none;
+        }
+        .form-select {
+            background-color: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #e2e8f0; border-radius: 8px;
+        }
+        .btn-main {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            border: none; border-radius: 8px;
+            color: white; font-weight: 600;
+            padding: 10px; font-size: 15px;
+        }
+        .btn-main:hover { opacity: 0.88; color: white; }
+        .link-text { color: #60a5fa; font-size: 13px; text-align: center; margin-top: 1rem; display: block; }
+        .alert-danger { background: rgba(248,113,113,0.15); border: none; color: #f87171; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <div class="brand-icon">🧠</div>
+        <h2>NeuroScan</h2>
+        <p class="sub">Brain Tumor Detection System</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form method="post">
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" placeholder="doctor@hospital.com" required />
+            </div>
+            <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+            <div class="mb-4">
+                <label>Role</label>
+                <select name="role" class="form-select">
+                    <option value="Patient">Patient / User</option>
+                    <option value="Doctor">Doctor</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-main">Sign In</button>
+        </form>
+
+        <a href="/Account/Register" class="link-text">Don't have an account? Register</a>
+    </div>
+</body>
+</html>

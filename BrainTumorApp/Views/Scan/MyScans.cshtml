@@ -1,0 +1,234 @@
+﻿@@model List<BrainTumorApp.Models.ScanResult>
+@{
+    ViewData["Title"] = "My Scans";
+    Layout = null;
+    var userName = Context.Session.GetString("UserName");
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Scans — NeuroScan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #0a0f1e;
+            font-family: 'Segoe UI', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .topbar .brand {
+                font-size: 18px;
+                font-weight: 700;
+                color: #60a5fa;
+            }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+            .nav-links a:hover {
+                color: #e2e8f0;
+            }
+
+        .main {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .page-sub {
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 2rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: rgba(99,102,241,0.15);
+            color: #a5b4fc;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-wrap {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 12px 16px;
+            font-size: 11px;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .badge-tumor {
+            background: rgba(248,113,113,0.15);
+            color: #f87171;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-notumor {
+            background: rgba(52,211,153,0.15);
+            color: #34d399;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .notice-box {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            font-size: 13px;
+            color: #93c5fd;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #334155;
+        }
+
+            .empty-state .icon {
+                font-size: 48px;
+                margin-bottom: 1rem;
+            }
+    </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">🧠 NeuroScan</div>
+    <div class="nav-links">
+        <a href="/Scan/MyScans">My Scans</a>
+        <a href="/Account/Logout">Logout (@userName)</a>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="page-title">My Scan Results</div>
+        <div class="page-sub">Your personal MRI scan history</div>
+
+        <div class="role-badge">👤 Patient / User</div>
+
+        <div class="notice-box">
+            ℹ️ As a patient, you can view your scan results here. Contact your doctor to upload a new MRI scan.
+        </div>
+
+        <div class="table-wrap">
+            @if (Model.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="icon">🔍</div>
+                    <p>No scan results found for your account yet.</p>
+                </div>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tbody>
+                            @{
+                                int index = 1;
+                            }
+
+                            @foreach (var scan in Model)
+                            {
+                                <tr>
+                                    <td>@index</td>
+                                    <td>@scan.ImagePath</td>
+
+                                    <td>
+                                        @if (scan.Prediction == "Tumor Detected")
+                                        {
+                                            <span class="badge-tumor">⚠ Tumor Detected</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-notumor">✓ No Tumor</span>
+                                        }
+                                    </td>
+
+                                    <td style="color: @(scan.Prediction == "Tumor Detected" ? "#f87171" : "#34d399")">
+                                        @scan.Confidence%
+                                    </td>
+
+                                    <td>
+                                        @scan.UploadDate.ToString("dd MMM yyyy, hh:mm tt")
+                                    </td>
+                                </tr>
+
+                                index++;
+                            }
+                        </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+</body>
+</html>
