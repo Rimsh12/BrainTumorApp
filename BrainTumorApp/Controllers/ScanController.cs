@@ -121,10 +121,14 @@ namespace BrainTumorApp.Controllers
             List<ScanResult> scans;
 
             if (role == "Admin")
-                scans = _db.ScanResults.OrderByDescending(s => s.UploadDate).ToList();
+                scans = _db.ScanResults
+                           .OrderByDescending(s => s.UploadDate)
+                           .ToList();
             else
-                scans = _db.ScanResults.Where(s => s.UserId == userId)
-                                       .OrderByDescending(s => s.UploadDate).ToList();
+                scans = _db.ScanResults
+                           .Where(s => s.UserId == userId)
+                           .OrderByDescending(s => s.UploadDate)
+                           .ToList();
 
             return View(scans);
         }
@@ -146,6 +150,38 @@ namespace BrainTumorApp.Controllers
                            .ToList();
 
             return View(scans);
+        }
+
+        // GET: Doctor Dashboard
+        public IActionResult DoctorDashboard()
+        {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+                return RedirectToAction("Login", "Account");
+
+            var role = HttpContext.Session.GetString("UserRole");
+            if (role != "Doctor")
+                return RedirectToAction("Login", "Account");
+
+            var userId = HttpContext.Session.GetInt32("UserId").Value;
+
+            ViewBag.TotalScans = _db.ScanResults
+                .Count(s => s.UserId == userId);
+
+            ViewBag.TumorCount = _db.ScanResults
+                .Count(s => s.UserId == userId && s.Prediction == "Tumor Detected");
+
+            ViewBag.NoTumorCount = _db.ScanResults
+                .Count(s => s.UserId == userId && s.Prediction == "No Tumor");
+
+            ViewBag.RecentScans = _db.ScanResults
+                .Where(s => s.UserId == userId)
+                .OrderByDescending(s => s.UploadDate)
+                .Take(5)
+                .ToList();
+
+            ViewBag.DoctorName = HttpContext.Session.GetString("UserName");
+
+            return View();
         }
     }
 }

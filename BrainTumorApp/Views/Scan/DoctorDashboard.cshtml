@@ -1,0 +1,512 @@
+﻿@{
+    ViewData["Title"] = "Doctor Dashboard";
+    Layout = null;
+    var recentScans = ViewBag.RecentScans as List<BrainTumorApp.Models.ScanResult>;
+    var doctorName = ViewBag.DoctorName as string;
+    var userName = Context.Session.GetString("UserName");
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Doctor Dashboard — NeuroScan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #060d1f;
+            font-family: 'Segoe UI', sans-serif;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            background: #0d1b35;
+            border-bottom: 1px solid #1e3a5f;
+            padding: 16px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            color: #60a5fa;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color .2s;
+        }
+
+            .nav-links a:hover {
+                color: #ffffff;
+            }
+
+            .nav-links a.active {
+                color: #60a5fa;
+            }
+
+            .nav-links a.logout {
+                background: rgba(248,113,113,0.15);
+                color: #f87171;
+                padding: 6px 14px;
+                border-radius: 8px;
+                border: 1px solid rgba(248,113,113,0.3);
+            }
+
+                .nav-links a.logout:hover {
+                    background: rgba(248,113,113,0.25);
+                    color: #fca5a5;
+                }
+
+        /* MAIN */
+        .main {
+            max-width: 1100px;
+            margin: 36px auto;
+            padding: 0 24px;
+        }
+
+        /* WELCOME BANNER */
+        .welcome-banner {
+            background: linear-gradient(135deg, #0d1b35, #0f2d5a);
+            border: 1px solid #1e3a5f;
+            border-radius: 16px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .welcome-banner h2 {
+                font-size: 22px;
+                font-weight: 700;
+                color: #f8fafc;
+                margin-bottom: 6px;
+            }
+
+            .welcome-banner p {
+                color: #64748b;
+                font-size: 14px;
+            }
+
+            .welcome-banner .role-pill {
+                background: rgba(139,92,246,0.2);
+                color: #c4b5fd;
+                border: 1px solid rgba(139,92,246,0.35);
+                padding: 6px 18px;
+                border-radius: 20px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #0d1b35;
+            border: 1px solid #1e3a5f;
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform .2s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-2px);
+            }
+
+            .stat-card .icon {
+                font-size: 28px;
+                margin-bottom: 12px;
+            }
+
+            .stat-card .label {
+                font-size: 12px;
+                font-weight: 600;
+                color: #64748b;
+                text-transform: uppercase;
+                letter-spacing: .8px;
+                margin-bottom: 8px;
+            }
+
+            .stat-card .number {
+                font-size: 40px;
+                font-weight: 800;
+                font-family: 'Courier New', monospace;
+                line-height: 1;
+                margin-bottom: 6px;
+            }
+
+            .stat-card .sub {
+                font-size: 13px;
+                color: #475569;
+            }
+
+            .stat-card.blue {
+                border-left: 3px solid #3b82f6;
+            }
+
+                .stat-card.blue .number {
+                    color: #60a5fa;
+                }
+
+            .stat-card.red {
+                border-left: 3px solid #ef4444;
+            }
+
+                .stat-card.red .number {
+                    color: #f87171;
+                }
+
+            .stat-card.green {
+                border-left: 3px solid #10b981;
+            }
+
+                .stat-card.green .number {
+                    color: #34d399;
+                }
+
+        /* QUICK ACTIONS */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: #0d1b35;
+            border: 1px solid #1e3a5f;
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all .2s;
+            cursor: pointer;
+        }
+
+            .action-card:hover {
+                border-color: #3b82f6;
+                background: #0f2040;
+                transform: translateY(-1px);
+            }
+
+            .action-card .a-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 22px;
+                flex-shrink: 0;
+            }
+
+            .action-card.upload .a-icon {
+                background: rgba(59,130,246,0.15);
+            }
+
+            .action-card.history .a-icon {
+                background: rgba(16,185,129,0.15);
+            }
+
+            .action-card .a-title {
+                font-size: 15px;
+                font-weight: 600;
+                color: #f1f5f9;
+                margin-bottom: 3px;
+            }
+
+            .action-card .a-sub {
+                font-size: 13px;
+                color: #475569;
+            }
+
+        /* SECTION */
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #1e3a5f;
+        }
+
+        /* TABLE */
+        .table-wrap {
+            background: #0d1b35;
+            border: 1px solid #1e3a5f;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 13px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            background: #0a1628;
+            border-bottom: 1px solid #1e3a5f;
+            text-align: left;
+        }
+
+        tbody td {
+            padding: 13px 18px;
+            font-size: 14px;
+            color: #cbd5e1;
+            border-bottom: 1px solid #132040;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #0f2040;
+        }
+
+        /* BADGES */
+        .badge-tumor {
+            background: rgba(239,68,68,0.2);
+            color: #fca5a5;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid rgba(239,68,68,0.3);
+        }
+
+        .badge-notumor {
+            background: rgba(16,185,129,0.2);
+            color: #6ee7b7;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid rgba(16,185,129,0.3);
+        }
+
+        /* PROGRESS BAR */
+        .mini-bar-track {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            width: 100px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .mini-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+            .mini-bar-fill.tumor {
+                background: #f87171;
+            }
+
+            .mini-bar-fill.notumor {
+                background: #34d399;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #475569;
+            font-size: 14px;
+        }
+
+            .empty-state .icon {
+                font-size: 48px;
+                margin-bottom: 1rem;
+                display: block;
+            }
+
+        .btn-upload {
+            display: inline-block;
+            margin-top: 1rem;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: opacity .2s;
+        }
+
+            .btn-upload:hover {
+                opacity: .85;
+                color: white;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="brand">🧠 NeuroScan</div>
+        <div class="nav-links">
+            <a href="/Scan/DoctorDashboard" class="active">Dashboard</a>
+            <a href="/Scan/Upload">Upload MRI</a>
+            <a href="/Scan/History">My History</a>
+            <a href="/Account/Logout" class="logout">Logout — @userName</a>
+        </div>
+    </div>
+
+    <div class="main">
+
+        <!-- WELCOME BANNER -->
+        <div class="welcome-banner">
+            <div>
+                <h2>Welcome back, @doctorName 👨‍⚕️</h2>
+                <p>Here is your scan activity overview</p>
+            </div>
+            <div class="role-pill">Doctor</div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="icon">🔬</div>
+                <div class="label">My Total Scans</div>
+                <div class="number">@ViewBag.TotalScans</div>
+                <div class="sub">All uploads by you</div>
+            </div>
+            <div class="stat-card red">
+                <div class="icon">⚠️</div>
+                <div class="label">Tumor Detected</div>
+                <div class="number">@ViewBag.TumorCount</div>
+                <div class="sub">
+                    @(ViewBag.TotalScans > 0
+                                        ? Math.Round((double)ViewBag.TumorCount / ViewBag.TotalScans * 100, 1)
+                                        : 0)% of my scans
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="icon">✅</div>
+                <div class="label">No Tumor</div>
+                <div class="number">@ViewBag.NoTumorCount</div>
+                <div class="sub">
+                    @(ViewBag.TotalScans > 0
+                                        ? Math.Round((double)ViewBag.NoTumorCount / ViewBag.TotalScans * 100, 1)
+                                        : 0)% of my scans
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="section-title">Quick Actions</div>
+        <div class="actions-grid">
+            <a href="/Scan/Upload" class="action-card upload">
+                <div class="a-icon">📤</div>
+                <div>
+                    <div class="a-title">Upload New MRI Scan</div>
+                    <div class="a-sub">Upload JPG or PNG brain MRI for AI analysis</div>
+                </div>
+            </a>
+            <a href="/Scan/History" class="action-card history">
+                <div class="a-icon">📋</div>
+                <div>
+                    <div class="a-title">View Full History</div>
+                    <div class="a-sub">See all your previous scan results</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- RECENT SCANS -->
+        <div class="section-title">My Recent Scans</div>
+        <div class="table-wrap">
+            @if (recentScans == null || recentScans.Count == 0)
+            {
+                <div class="empty-state">
+                    <span class="icon">🔬</span>
+                    <p>You have not uploaded any scans yet.</p>
+                    <a href="/Scan/Upload" class="btn-upload">Upload First MRI Scan</a>
+                </div>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image File</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (scan, index) in recentScans.Select((s, i) => (s, i + 1)))
+                        {
+                            <tr>
+                                <td>@index</td>
+                                <td style="color:#94a3b8; font-size:13px;">@scan.ImagePath</td>
+                                <td>
+                                    @if (scan.Prediction == "Tumor Detected")
+                                    {
+                                        <span class="badge-tumor">⚠ Tumor Detected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-notumor">✓ No Tumor</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="mini-bar-track">
+                                        <div class="mini-bar-fill @(scan.Prediction == "Tumor Detected" ? "tumor" : "notumor")"
+                                             style="width:@scan.Confidence%"></div>
+                                    </div>
+                                    <span style="color:@(scan.Prediction == "Tumor Detected" ? "#f87171" : "#34d399"); font-weight:600; font-size:13px;">
+                                        @scan.Confidence%
+                                    </span>
+                                </td>
+                                <td style="color:#64748b; font-size:13px;">
+                                    @scan.UploadDate.ToString("dd MMM yyyy, hh:mm tt")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+    </div>
+
+</body>
+</html>

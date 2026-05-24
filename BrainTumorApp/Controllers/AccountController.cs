@@ -40,7 +40,7 @@ namespace BrainTumorApp.Controllers
                 return RedirectToAction("Dashboard", "Admin");
 
             if (user.Role == "Doctor")
-                return RedirectToAction("Upload", "Scan");
+                return RedirectToAction("DoctorDashboard", "Scan");
 
             // Patient goes to their history only
             return RedirectToAction("MyScans", "Scan");
